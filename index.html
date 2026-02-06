@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Commercial & Pricing Strategy - Estetio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Menggunakan Style Base yang sama dengan Estetio Interactive Deck sebelumnya */
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0B1120; /* Darker Slate */
+            color: #f8fafc;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .slider-wrapper {
+            display: flex;
+            width: 100%;
+            height: 100vh;
+            transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .slide {
+            min-width: 100vw;
+            width: 100vw;
+            height: 100vh;
+            flex-shrink: 0;
+            padding: 2rem;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .glass-card {
+            background: rgba(30, 41, 59, 0.4);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card:hover {
+            background: rgba(30, 41, 59, 0.7);
+            border-color: #f59e0b; /* Amber/Gold Accent for Money context */
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px -10px rgba(245, 158, 11, 0.2);
+        }
+
+        .glass-card::after {
+            content: 'View Details ↗';
+            position: absolute;
+            bottom: 10px;
+            right: 15px;
+            font-size: 0.75rem;
+            color: #f59e0b;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .glass-card:hover::after { opacity: 1; }
+
+        /* MODAL STYLING */
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-backdrop.active { opacity: 1; pointer-events: all; }
+
+        .modal-content {
+            background: #1e293b;
+            width: 90%;
+            max-width: 700px;
+            max-height: 85vh;
+            border-radius: 20px;
+            border: 1px solid #f59e0b;
+            padding: 2.5rem;
+            position: relative;
+            transform: scale(0.9);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            overflow-y: auto;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-backdrop.active .modal-content { transform: scale(1); }
+        .modal-content::-webkit-scrollbar { width: 8px; }
+        .modal-content::-webkit-scrollbar-thumb { background-color: #475569; border-radius: 4px; }
+        .modal-content::-webkit-scrollbar-track { background-color: #0f172a; }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+        .close-btn:hover { background: #ef4444; }
+
+        /* Typography & Colors */
+        .text-gold { color: #f59e0b; }
+        .border-gold { border-color: #f59e0b; }
+        .bg-gold-soft { background-color: rgba(245, 158, 11, 0.1); }
+        
+        /* Navigation Controls */
+        .nav-controls {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            display: flex;
+            gap: 1rem;
+            z-index: 50;
+        }
+        
+        .nav-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(0,0,0,0.5);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .nav-btn:hover { background: #f59e0b; color: black; border-color: #f59e0b; }
+
+    </style>
+</head>
+<body>
+
+    <!-- MODAL -->
+    <div id="modal-container" class="modal-backdrop" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="close-btn" onclick="closeModalDirect()">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <!-- SLIDER -->
+    <div class="slider-wrapper" id="slider">
+
+        <!-- SLIDE 1: PHILOSOPHY -->
+        <div class="slide">
+            <div class="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div class="space-y-6">
+                    <div class="inline-block px-4 py-1 rounded-full bg-gold-soft text-gold border border-yellow-500/30 text-sm font-bold tracking-widest uppercase">
+                        Commercial Strategy
+                    </div>
+                    <h1 class="text-6xl md:text-7xl font-bold leading-tight">
+                        Invest First.<br>
+                        <span class="text-gold">Harvest Later.</span>
+                    </h1>
+                    <p class="text-xl text-slate-400">Project Ribka: Revenue Model & Deal Structure.</p>
+                </div>
+
+                <div class="grid grid-cols-1 gap-4">
+                    <!-- Context Card -->
+                    <div class="glass-card p-6" onclick="openContent('philosophy_context')">
+                        <div class="flex items-start gap-4">
+                            <div class="bg-blue-600/20 p-3 rounded-lg text-blue-400"><i class="fa-solid fa-comments text-2xl"></i></div>
+                            <div>
+                                <h3 class="text-xl font-bold mb-1">Context: Early Adopter</h3>
+                                <p class="text-sm text-slate-400">Proposals on "Standard Rate Cards".</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Approach Card -->
+                    <div class="glass-card p-6" onclick="openContent('philosophy_approach')">
+                        <div class="flex items-start gap-4">
+                            <div class="bg-yellow-600/20 p-3 rounded-lg text-gold"><i class="fa-solid fa-chess-knight text-2xl"></i></div>
+                            <div>
+                                <h3 class="text-xl font-bold mb-1">Our Approach: Hook vs Lock</h3>
+                                <p class="text-sm text-slate-400">The psychological game of pricing.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 2: PHASE 1 (BETA LAUNCH) -->
+        <div class="slide">
+            <div class="max-w-6xl w-full text-center">
+                <h2 class="text-5xl font-bold mb-2">Phase 1: The Beta Launch</h2>
+                <p class="text-slate-400 text-lg mb-10">Month 1 • Proof of Concept Period</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-left">
+                    <!-- FREE -->
+                    <div class="glass-card p-8 border-t-4 border-t-teal-500" onclick="openContent('beta_service')">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-2xl font-bold">Service Fee</h3>
+                            <span class="text-3xl font-bold text-teal-400">Rp 0</span>
+                        </div>
+                        <ul class="text-slate-400 space-y-2 mb-4">
+                            <li>• Strategy & Content Creation</li>
+                            <li>• App Dev & Admin Training</li>
+                        </ul>
+                        <div class="bg-teal-900/30 p-3 rounded text-xs text-teal-200">
+                            Status: INVESTASI (Otak & Keringat)
+                        </div>
+                    </div>
+
+                    <!-- PAID -->
+                    <div class="glass-card p-8 border-t-4 border-t-red-500" onclick="openContent('beta_cost')">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-2xl font-bold">Hard Costs</h3>
+                            <span class="text-3xl font-bold text-red-400">100%</span>
+                        </div>
+                         <ul class="text-slate-400 space-y-2 mb-4">
+                            <li>• Ad Budget (Meta/Google)</li>
+                            <li>• Props Foto & Server</li>
+                        </ul>
+                        <div class="bg-red-900/30 p-3 rounded text-xs text-red-200">
+                            Status: WAJIB DITANGGUNG RIBKA
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-8 glass-card p-4 inline-block" onclick="openContent('beta_goal')">
+                    <span class="text-gold font-bold"><i class="fa-solid fa-bullseye mr-2"></i> GOAL BULAN 1:</span>
+                    <span class="text-slate-300">Memberikan rasa "Manis" (Omzet naik, Admin rapi).</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 3: PHASE 2 (RETAINER TIERS) -->
+        <div class="slide">
+            <div class="max-w-7xl w-full">
+                <div class="mb-10 text-center">
+                    <h2 class="text-4xl font-bold mb-2">Phase 2: The Retainer Tiers</h2>
+                    <p class="text-slate-400">Month 2+ • Long-Term Partnership Packages</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Tier 1 -->
+                    <div class="glass-card p-6" onclick="openContent('tier_maintenance')">
+                        <div class="text-slate-500 font-bold tracking-widest text-xs mb-4">TIER 1 • MAINTENANCE</div>
+                        <h3 class="text-2xl font-bold mb-2">Keep Lights On</h3>
+                        <p class="text-slate-400 text-sm mb-6">Cocok buat sekadar jalan.</p>
+                        <div class="text-xl font-bold text-white mb-2">Rp [Low] Juta</div>
+                        <p class="text-xs text-slate-500">Cukup cover gaji tim</p>
+                    </div>
+
+                    <!-- Tier 2 -->
+                    <div class="glass-card p-6 border-gold bg-gold-soft" onclick="openContent('tier_growth')">
+                        <div class="text-gold font-bold tracking-widest text-xs mb-4">TIER 2 • GROWTH (REC)</div>
+                        <h3 class="text-2xl font-bold mb-2 text-white">The Choice</h3>
+                        <p class="text-slate-200 text-sm mb-6">Ngejar sales & isi slot kosong.</p>
+                        <div class="text-xl font-bold text-gold mb-2">Rp [Mid] Juta</div>
+                        <p class="text-xs text-slate-400">Target Margin Kita</p>
+                    </div>
+
+                    <!-- Tier 3 -->
+                    <div class="glass-card p-6" onclick="openContent('tier_domination')">
+                        <div class="text-purple-500 font-bold tracking-widest text-xs mb-4">TIER 3 • DOMINATION</div>
+                        <h3 class="text-2xl font-bold mb-2">Aggressive Scale</h3>
+                        <p class="text-slate-400 text-sm mb-6">Buat ngalahin kompetitor.</p>
+                        <div class="text-xl font-bold text-white mb-2">Rp [High] + %Share</div>
+                        <p class="text-xs text-slate-500">Managed + Custom Tech</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 4: TECH STRATEGY -->
+        <div class="slide">
+            <div class="max-w-5xl w-full grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                <div class="space-y-6">
+                    <h2 class="text-5xl font-bold">The Tech Strategy</h2>
+                    <p class="text-gold text-2xl font-display">"The Golden Handcuffs"</p>
+                    <p class="text-slate-400 text-lg">Bagian paling penting buat sustainability agency kita. Kita kunci dia lewat teknologi.</p>
+                    
+                    <div class="glass-card p-4 border-l-4 border-red-500" onclick="openContent('tech_lock')">
+                        <h4 class="font-bold text-white">Lock-In Mechanism</h4>
+                        <p class="text-sm text-slate-400 mt-1">Stop Retainer = Akses Fite OS Dicabut.</p>
+                    </div>
+                </div>
+
+                <div class="glass-card p-8 flex flex-col items-center text-center bg-slate-800/50" onclick="openContent('tech_details')">
+                    <div class="w-24 h-24 bg-gold-soft rounded-full flex items-center justify-center text-gold text-4xl mb-6 shadow-[0_0_30px_rgba(245,158,11,0.3)]">
+                        <i class="fa-solid fa-lock"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-2">Fite OS Pricing</h3>
+                    <p class="text-slate-400 mb-6">Status: IP Milik Estetio.</p>
+                    <div class="bg-black/40 p-4 rounded w-full">
+                        <span class="block text-xs text-slate-500 uppercase">License Model</span>
+                        <span class="block text-lg font-bold text-white">Included in Retainer</span>
+                        <span class="block text-xs text-slate-500 mt-1">(No One-Off Payment)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 5: SUMMARY -->
+        <div class="slide">
+            <div class="max-w-4xl w-full">
+                <div class="text-center mb-10">
+                    <h2 class="text-4xl font-bold mb-2">Deal Structure Summary</h2>
+                    <p class="text-slate-400">Siap dieksekusi minggu depan.</p>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="glass-card p-6 flex items-center gap-6" onclick="openContent('sum_agreement')">
+                        <div class="text-3xl text-teal-400"><i class="fa-solid fa-file-contract"></i></div>
+                        <div>
+                            <h3 class="text-xl font-bold">The Agreement</h3>
+                            <p class="text-slate-400">Kontrak Kerjasama 6 Bulan (1 Trial + 5 Retainer).</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-6 flex items-center gap-6" onclick="openContent('sum_pricing')">
+                        <div class="text-3xl text-gold"><i class="fa-solid fa-tags"></i></div>
+                        <div>
+                            <h3 class="text-xl font-bold">Pricing Strategy</h3>
+                            <p class="text-slate-400">Set Tier 2 di angka "Nyaman buat Ribka, Profit buat Kita".</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-6 flex items-center gap-6" onclick="openContent('sum_next')">
+                        <div class="text-3xl text-purple-400"><i class="fa-solid fa-forward"></i></div>
+                        <div>
+                            <h3 class="text-xl font-bold">Next Step</h3>
+                            <p class="text-slate-400">Presentasi "The Roadmap" ke Ribka minggu depan.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-controls">
+        <button class="nav-btn" onclick="moveSlide(-1)"><i class="fa-solid fa-arrow-left"></i></button>
+        <button class="nav-btn" onclick="moveSlide(1)"><i class="fa-solid fa-arrow-right"></i></button>
+    </div>
+
+    <!-- DATA SOURCE & LOGIC -->
+    <script>
+        const contentDB = {
+            'philosophy_context': `
+                <h2 class="text-2xl font-bold text-blue-400 mb-4">My Proposal</h2>
+                <div class="bg-slate-800 p-6 rounded-xl border border-blue-500/30">
+                    <p class="text-slate-300 text-lg italic">"Klien 'Early Adopter' (Teman sendiri/Beta Case), kita tidak menggunakan Standard Rate Card di depan."</p>
+                </div>
+                <p class="mt-4 text-slate-400">Rate Card standar akan membuat kita terlihat transaksional di awal, sedangkan kita butuh portfolio dan kepercayaan.</p>
+            `,
+            'philosophy_approach': `
+                <h2 class="text-2xl font-bold text-gold mb-4">Our Approach: Hook vs Lock</h2>
+                <ul class="space-y-4">
+                    <li class="bg-slate-800 p-4 rounded">
+                        <strong class="text-white block mb-1">Month 1 (The Hook): Zero Service Fee</strong>
+                        <p class="text-slate-400">Kita investasi "Otak & Keringat" untuk validasi hasil.</p>
+                    </li>
+                    <li class="bg-slate-800 p-4 rounded">
+                        <strong class="text-white block mb-1">Month 2+ (The Lock): Monthly Retainer</strong>
+                        <p class="text-slate-400">Konversi ke paket berbayar setelah hasil terbukti.</p>
+                    </li>
+                    <li class="bg-slate-800 p-4 rounded">
+                        <strong class="text-white block mb-1">The Asset Logic</strong>
+                        <p class="text-slate-400">Fite OS tidak dijual putus, tapi jadi "SaaS" yang nempel di paket retainer. Kalau kita gratisin bulan 1 dengan hanya charge "Hard Cost", kita akan jadi "Partner", bukan vendor.</p>
+                    </li>
+                </ul>
+            `,
+            'beta_service': `
+                <h2 class="text-2xl font-bold text-teal-400 mb-4">Estetio Service Fee: Rp 0 (FREE)</h2>
+                <p class="mb-4 text-slate-300">Investasi kita untuk Case Study & Portofolio.</p>
+                <div class="bg-slate-800 p-4 rounded border-l-4 border-teal-500">
+                    <h4 class="font-bold text-white mb-2">Scope included:</h4>
+                    <ul class="list-disc pl-5 text-slate-400 space-y-2">
+                        <li>Strategy Development</li>
+                        <li>Content Creation (Production)</li>
+                        <li>App Development (Fite OS Setup)</li>
+                        <li>Admin Training (SOP)</li>
+                    </ul>
+                </div>
+            `,
+            'beta_cost': `
+                <h2 class="text-2xl font-bold text-red-400 mb-4">Hard Costs: 100% Billable</h2>
+                <p class="mb-4 text-slate-300">Ribka WAJIB membayar biaya operasional pihak ketiga.</p>
+                <div class="bg-slate-800 p-4 rounded border-l-4 border-red-500">
+                    <h4 class="font-bold text-white mb-2">Item Cost:</h4>
+                    <ul class="list-disc pl-5 text-slate-400 space-y-2">
+                        <li>Ad Budget (Direct to Meta/Google)</li>
+                        <li>Server/Domain (Jika ada)</li>
+                        <li>Props Foto/Video</li>
+                        <li>Cetak Voucher/Materi Promo</li>
+                    </ul>
+                </div>
+            `,
+            'beta_goal': `
+                <h2 class="text-2xl font-bold text-gold mb-4">Goal Bulan 1</h2>
+                <p class="text-xl text-white">"Memberikan rasa MANIS"</p>
+                <p class="text-slate-400 mt-2">Kita harus buktikan Omzet naik dan Admin jadi rapi. Tujuannya satu: Supaya dia ketergantungan sama sistem kita.</p>
+            `,
+            'tier_maintenance': `
+                <div class="text-slate-500 font-bold tracking-widest text-xs mb-2">TIER 1</div>
+                <h2 class="text-3xl font-bold text-white mb-4">Maintenance Package</h2>
+                <p class="text-lg text-slate-400 italic mb-6">"The Keep The Lights On"</p>
+                <div class="space-y-4">
+                    <div class="bg-slate-800 p-4 rounded">
+                        <strong class="text-white block">Scope:</strong>
+                        <ul class="list-disc pl-5 text-slate-400 text-sm mt-2">
+                            <li>4-8 Konten (Stok/Edit Simple)</li>
+                            <li>Ads Monitoring (Tanpa optimasi agresif)</li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-800 p-4 rounded">
+                        <strong class="text-white block">Tech:</strong>
+                        <p class="text-slate-400 text-sm mt-1">Akses Fite OS (Basic Support)</p>
+                    </div>
+                    <div class="border border-slate-600 p-4 rounded text-center">
+                        <strong class="text-white">Price: Rp [Low] Juta</strong>
+                        <p class="text-xs text-slate-500">Cukup cover gaji tim</p>
+                    </div>
+                </div>
+            `,
+            'tier_growth': `
+                <div class="text-gold font-bold tracking-widest text-xs mb-2">TIER 2 (RECOMMENDED)</div>
+                <h2 class="text-3xl font-bold text-white mb-4">Growth Package</h2>
+                <p class="text-lg text-slate-400 italic mb-6">"The Balanced Choice"</p>
+                <div class="space-y-4">
+                    <div class="bg-slate-800 p-4 rounded border border-gold">
+                        <strong class="text-gold block">Scope:</strong>
+                        <ul class="list-disc pl-5 text-slate-400 text-sm mt-2">
+                            <li>12 Konten + 1x Visit Shooting/Bulan</li>
+                            <li>Ads Optimization (A/B Testing Audience)</li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-800 p-4 rounded border border-gold">
+                        <strong class="text-gold block">Tech:</strong>
+                        <p class="text-slate-400 text-sm mt-1">Akses Fite OS + Monthly Data Insight Report (Churn/Feedback analysis)</p>
+                    </div>
+                    <div class="border border-gold p-4 rounded text-center bg-gold-soft">
+                        <strong class="text-gold">Price: Rp [Mid] Juta</strong>
+                        <p class="text-xs text-slate-300">Target Margin Profit Kita</p>
+                    </div>
+                </div>
+            `,
+            'tier_domination': `
+                <div class="text-purple-500 font-bold tracking-widest text-xs mb-2">TIER 3</div>
+                <h2 class="text-3xl font-bold text-white mb-4">Domination Package</h2>
+                <p class="text-lg text-slate-400 italic mb-6">"The Aggressive Scale"</p>
+                <div class="space-y-4">
+                    <div class="bg-slate-800 p-4 rounded">
+                        <strong class="text-white block">Scope:</strong>
+                        <ul class="list-disc pl-5 text-slate-400 text-sm mt-2">
+                            <li>Full Managed Socmed + High Quality Video</li>
+                            <li>Aggressive Ads Scaling</li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-800 p-4 rounded">
+                        <strong class="text-white block">Tech:</strong>
+                        <p class="text-slate-400 text-sm mt-1">Fite OS Custom Features (Req fitur baru) + Priority Support</p>
+                    </div>
+                    <div class="border border-purple-500 p-4 rounded text-center">
+                        <strong class="text-white">Price: Rp [High] Juta + % Share</strong>
+                        <p class="text-xs text-slate-500">High Risk, High Reward</p>
+                    </div>
+                </div>
+            `,
+            'tech_lock': `
+                <h2 class="text-2xl font-bold text-red-500 mb-4">The Lock-In Strategy</h2>
+                <p class="text-lg text-white mb-4">"Why this works?"</p>
+                <p class="text-slate-400 mb-6">Ribka gak akan berani ganti agency lain karena agency lain gak punya sistem operasi yang udah megang database member dia.</p>
+                <div class="bg-red-900/20 p-6 rounded border border-red-500 text-center">
+                    <p class="text-red-300 font-bold text-xl">STOP RETAINER ESTETIO<br>⬇<br>AKSES FITE OS DICABUT</p>
+                    <p class="text-xs text-slate-400 mt-2">(Atau dia harus bayar biaya sewa software mahal terpisah)</p>
+                </div>
+            `,
+            'tech_details': `
+                <h2 class="text-2xl font-bold text-gold mb-4">Fite OS Commercial Status</h2>
+                <ul class="space-y-4">
+                    <li class="bg-slate-800 p-4 rounded">
+                        <strong class="text-white">Status:</strong>
+                        <p class="text-slate-400">Aset Intelektual (IP) milik Estetio.</p>
+                    </li>
+                    <li class="bg-slate-800 p-4 rounded">
+                        <strong class="text-white">Cara Jual:</strong>
+                        <p class="text-slate-400">Tidak dijual putus (No One-Off Payment).</p>
+                    </li>
+                    <li class="bg-slate-800 p-4 rounded border border-gold">
+                        <strong class="text-gold">Skema:</strong>
+                        <p class="text-slate-400">"Included in Retainer". Selama Ribka bayar Retainer (Tier 1/2/3), dia dapat License Gratis pakai Fite OS.</p>
+                    </li>
+                </ul>
+            `,
+            'sum_agreement': `
+                <h2 class="text-2xl font-bold text-white mb-4">The Agreement</h2>
+                <p class="text-slate-300 mb-6">Kita ajukan kontrak kerjasama 6 bulan:</p>
+                <div class="flex gap-4 text-center">
+                    <div class="bg-teal-900/30 p-4 rounded border border-teal-500 flex-1">
+                        <div class="text-xl font-bold text-teal-400">1 Bulan</div>
+                        <div class="text-xs text-slate-400">Trial / Free Fee</div>
+                    </div>
+                    <div class="text-2xl text-slate-600 flex items-center">+</div>
+                    <div class="bg-gold-soft p-4 rounded border border-gold flex-1">
+                        <div class="text-xl font-bold text-gold">5 Bulan</div>
+                        <div class="text-xs text-slate-400">Retainer Contract</div>
+                    </div>
+                </div>
+            `,
+            'sum_pricing': `
+                <h2 class="text-2xl font-bold text-white mb-4">Pricing Logic</h2>
+                <div class="bg-slate-800 p-6 rounded">
+                    <p class="text-slate-300 italic">"Set harga Tier 2 di angka yang nyaman buat Ribka tapi profit buat kita."</p>
+                    <hr class="border-slate-700 my-4">
+                    <p class="text-sm text-slate-400">Misal: Setara gaji 1 orang Manager Marketing, tapi dia dapet satu tim lengkap + Software Fite OS.</p>
+                </div>
+            `,
+            'sum_next': `
+                <h2 class="text-2xl font-bold text-purple-400 mb-4">Action Item</h2>
+                <div class="bg-slate-800 p-6 rounded border-l-4 border-purple-500">
+                    <h3 class="font-bold text-white text-lg">Presentasi "The Roadmap"</h3>
+                    <p class="text-slate-400 mt-2">Jadwalkan meeting dengan Ribka minggu depan untuk memaparkan strategi ini.</p>
+                </div>
+            `
+        };
+
+        let currentSlide = 0;
+        const totalSlides = 5;
+        const sliderWrapper = document.querySelector('.slider-wrapper');
+
+        function moveSlide(direction) {
+            currentSlide += direction;
+            if (currentSlide < 0) currentSlide = 0;
+            if (currentSlide >= totalSlides) currentSlide = totalSlides - 1;
+            sliderWrapper.style.transform = `translateX(-${currentSlide * 100}vw)`;
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') moveSlide(1);
+            if (e.key === 'ArrowLeft') moveSlide(-1);
+            if (e.key === 'Escape') closeModalDirect();
+        });
+
+        function openContent(id) {
+            const modal = document.getElementById('modal-container');
+            const body = document.getElementById('modal-body');
+            if(contentDB[id]) {
+                body.innerHTML = contentDB[id];
+                modal.classList.add('active');
+            }
+        }
+
+        function closeModal(e) {
+            if (e.target.id === 'modal-container') closeModalDirect();
+        }
+
+        function closeModalDirect() {
+            document.getElementById('modal-container').classList.remove('active');
+        }
+    </script>
+</body>
+</html>
